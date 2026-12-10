@@ -1,0 +1,49 @@
+<Application x:Class="DataDrip.Windows.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Surface" Color="#25262B" />
+    <SolidColorBrush x:Key="Panel" Color="#1E1F23" />
+    <SolidColorBrush x:Key="Text" Color="#DFE1E5" />
+    <Style TargetType="Window">
+      <Setter Property="Background" Value="#17181C" /><Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="FontFamily" Value="Segoe UI" /><Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#35373E" /><Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="BorderBrush" Value="#4A4C55" /><Setter Property="Padding" Value="12,6" /><Setter Property="Margin" Value="3" />
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#464951" /></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chrome" Property="Opacity" Value="0.4" /></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="Background" Value="#1E1F23" />
+      <Setter Property="BorderBrush" Value="#484A54" /><Setter Property="CaretBrush" Value="White" /><Setter Property="SelectionBrush" Value="#315F98" /><Setter Property="Padding" Value="7,5" />
+    </Style>
+    <Style TargetType="PasswordBox"><Setter Property="Padding" Value="7,5" /><Setter Property="Background" Value="#1E1F23" /><Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="BorderBrush" Value="#484A54" /></Style>
+    <Style TargetType="ComboBox"><Setter Property="Foreground" Value="#17181C" /><Setter Property="Padding" Value="5" /><Setter Property="MinWidth" Value="120" /></Style>
+    <Style TargetType="TreeView"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="BorderThickness" Value="0" /></Style>
+    <Style TargetType="TreeViewItem"><Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="Padding" Value="3,4" /></Style>
+    <Style TargetType="TabControl"><Setter Property="Background" Value="{StaticResource Panel}" /><Setter Property="BorderBrush" Value="#393B43" /></Style>
+    <Style TargetType="TabItem">
+      <Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="Background" Value="#2A2C32" /><Setter Property="Padding" Value="12,7" />
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+        <Border x:Name="Chrome" CornerRadius="5,5,0,0" Padding="{TemplateBinding Padding}" Margin="0,0,3,0" Background="{TemplateBinding Background}"><ContentPresenter ContentSource="Header" /></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#334665" /></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="DataGrid">
+      <Setter Property="Background" Value="#1E1F23" /><Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="RowBackground" Value="#1E1F23" /><Setter Property="AlternatingRowBackground" Value="#24252A" />
+      <Setter Property="HorizontalGridLinesBrush" Value="#33353C" /><Setter Property="VerticalGridLinesBrush" Value="#33353C" />
+      <Setter Property="BorderThickness" Value="0" /><Setter Property="FontFamily" Value="Consolas" /><Setter Property="FontSize" Value="13" />
+      <Setter Property="IsReadOnly" Value="True" /><Setter Property="CanUserAddRows" Value="False" /><Setter Property="CanUserDeleteRows" Value="False" />
+      <Setter Property="EnableRowVirtualization" Value="True" /><Setter Property="EnableColumnVirtualization" Value="True" />
+      <Setter Property="ColumnWidth" Value="SizeToHeader" /><Setter Property="MinColumnWidth" Value="120" />
+    </Style>
+    <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#303239" /><Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="Padding" Value="9,6" /><Setter Property="BorderBrush" Value="#44464E" /><Setter Property="BorderThickness" Value="0,0,1,1" /></Style>
+    <Style TargetType="DataGridCell"><Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="Padding" Value="6,3" /><Setter Property="BorderThickness" Value="0" /></Style>
+  </Application.Resources>
+</Application>

@@ -1,0 +1,45 @@
+<Window x:Class="DataDrip.Windows.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:presentation="clr-namespace:DataDrip.Windows.Presentation" Title="DataDrip" Width="1320" Height="860" MinWidth="900" MinHeight="600" Closing="WindowClosing" PreviewKeyDown="WindowKeyDown">
+  <Grid Margin="8">
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+        <Button Content="New connection" Click="NewConnection" /><Button Content="Open SQLite" Click="OpenSQLite" /><Button Content="New console" Click="NewConsole" /><Button Content="History" Click="ShowHistory" />
+      </StackPanel>
+      <TextBlock Text="DataDrip" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0" FontWeight="SemiBold" />
+    </DockPanel>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="260" MinWidth="180" /><ColumnDefinition Width="7" /><ColumnDefinition Width="*" MinWidth="500" /></Grid.ColumnDefinitions>
+      <Border Background="{StaticResource Surface}" CornerRadius="6" Padding="8">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Database" FontWeight="SemiBold" Margin="5,3,0,9" />
+            <ComboBox x:Name="Connections" DisplayMemberPath="Profile.Name" SelectionChanged="ConnectionChanged" ToolTip="Active connection for new consoles and the database tree" />
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,8"><Button Content="Refresh" Click="RefreshCatalog" /><Button Content="Remove" Click="RemoveConnection" /></StackPanel>
+          </StackPanel>
+          <TreeView x:Name="Catalog" MouseDoubleClick="OpenTable" ToolTip="Double-click a table or view to preview its rows" />
+        </DockPanel>
+      </Border>
+      <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" Background="Transparent" />
+      <Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="6" Padding="6">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="7" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,5">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+              <Button x:Name="RunButton" Content="Run  Ctrl+Enter" Click="RunQuery" ToolTip="Run selected SQL, or the entire editor when nothing is selected" Background="#305A43" />
+              <Button x:Name="StopButton" Content="Stop" Click="StopQuery" IsEnabled="False" /><Button Content="Close console" Click="CloseConsole" />
+            </StackPanel>
+            <TextBlock x:Name="ConsoleConnection" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8" Foreground="#A6ADB9" />
+          </DockPanel>
+          <TabControl x:Name="Editors" Grid.Row="1" SelectionChanged="EditorChanged" />
+          <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" Background="Transparent" />
+          <Grid Grid.Row="3">
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+            <DockPanel><Button Content="Export CSV" DockPanel.Dock="Right" Click="ExportCsv" /><TextBlock x:Name="ResultSummary" Text="Results" Margin="8" VerticalAlignment="Center" /></DockPanel>
+            <presentation:ResultPane x:Name="Results" Grid.Row="1" />
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+    <TextBlock x:Name="Status" Grid.Row="2" Text="Ready" Margin="5,8,5,0" Foreground="#A6ADB9" TextTrimming="CharacterEllipsis" />
+  </Grid>
+</Window>
