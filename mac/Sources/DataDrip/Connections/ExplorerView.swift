@@ -31,11 +31,17 @@ struct ExplorerView: View {
                     .onExitCommand { searching = false; search = "" }
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(model.connections) { connection in
                         ConnectionTree(connection: connection, search: search)
                     }
-                }.padding(.horizontal, 8).padding(.top, 7)
+                }
+                .disclosureGroupStyle(CompactExplorerDisclosureStyle())
+                .transaction { transaction in
+                    transaction.animation = nil
+                    transaction.disablesAnimations = true
+                }
+                .padding(.horizontal, 8).padding(.top, 4)
             }
             Spacer(minLength: 0)
             HStack {
@@ -58,17 +64,17 @@ struct ConnectionTree: View {
                 let objects = cached.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) || $0.columns.contains { $0.name.localizedCaseInsensitiveContains(search) || $0.type.localizedCaseInsensitiveContains(search) } }
                 if objects.isEmpty {
                     Text(cached.isEmpty ? "No tables or views" : "No matching objects")
-                        .foregroundStyle(.secondary).font(.system(size: 11)).padding(.vertical, 8).padding(.leading, 16)
+                        .foregroundStyle(.secondary).font(.system(size: 11)).frame(minHeight: 22, alignment: .leading)
                 } else {
                     ForEach(Array(Set(objects.map(\.schema))).sorted(), id: \.self) { schema in
                         SchemaTree(connectionID: connection.id, schema: schema, objects: objects.filter { $0.schema == schema })
                     }
                 }
             } else if model.catalogs[connection.id]?.isLoading == true {
-                Text("Loading catalog…").foregroundStyle(.secondary).font(.system(size: 11)).padding(.vertical, 8).padding(.leading, 16)
+                Text("Loading catalog…").foregroundStyle(.secondary).font(.system(size: 11)).frame(minHeight: 22, alignment: .leading)
             } else {
                 Button(model.catalogs[connection.id]?.error == nil ? "Connect and load objects" : "Retry loading objects") { Task { await model.refresh(connection.id) } }
-                    .buttonStyle(.plain).foregroundStyle(.secondary).font(.system(size: 11)).padding(.vertical, 8).padding(.leading, 16)
+                    .buttonStyle(.plain).foregroundStyle(.secondary).font(.system(size: 11)).frame(minHeight: 22, alignment: .leading)
             }
         } label: {
             HStack(spacing: 7) {
@@ -76,7 +82,7 @@ struct ConnectionTree: View {
                 Text(connection.name).lineLimit(1)
                 Spacer(minLength: 0)
                 Circle().fill(statusColor).frame(width: 5, height: 5)
-            }.padding(.vertical, 6).contentShape(Rectangle())
+            }.contentShape(Rectangle())
                 .onTapGesture { model.selectConnection(connection.id); expanded.toggle() }
         }
         .padding(.horizontal, 5)
@@ -114,8 +120,8 @@ struct SchemaTree: View {
             objectGroup("tables", objects: objects.filter { $0.kind == .table }, expanded: $tablesExpanded)
             objectGroup("views", objects: objects.filter { $0.kind == .view }, expanded: $viewsExpanded)
         } label: {
-            Label(schema, systemImage: "square.grid.2x2").padding(.vertical, 4)
-        }.padding(.leading, 8)
+            Label(schema, systemImage: "square.grid.2x2")
+        }
     }
 
     @ViewBuilder private func objectGroup(_ name: String, objects group: [DatabaseObject], expanded: Binding<Bool>) -> some View {
@@ -128,8 +134,8 @@ struct SchemaTree: View {
                 HStack(spacing: 6) {
                     Image(systemName: "folder").foregroundStyle(Palette.accent)
                     Text(name); Text("\(group.count)").foregroundStyle(.tertiary)
-                }.padding(.vertical, 4)
-            }.padding(.leading, 8)
+                }
+            }
         }
     }
 }
@@ -143,17 +149,47 @@ struct ObjectTree: View {
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             ForEach(object.columns, id: \.name) { column in
-                Label("\(column.name) · \(column.type)", systemImage: "rectangle.split.1x2").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).padding(.vertical, 3)
+                Label("\(column.name) · \(column.type)", systemImage: "rectangle.split.1x2").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).frame(height: 22, alignment: .leading)
             }
         } label: {
             Label(object.name, systemImage: object.kind == .view ? "eye.square" : "tablecells")
-                .lineLimit(1).padding(.vertical, 4).contentShape(Rectangle())
+                .lineLimit(1).contentShape(Rectangle())
                 .onTapGesture(count: 2) { model.openTable(object, connectionID: connectionID) }
         }
-        .padding(.leading, 8)
         .contextMenu {
             Button("Open Data") { model.openTable(object, connectionID: connectionID) }
             Button("Copy Qualified Name") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(object.qualifiedName, forType: .string) }
+        }
+    }
+}
+
+/// Gives every tree level the same compact geometry without the native disclosure style's spacing and animation.
+private struct CompactExplorerDisclosureStyle: DisclosureGroupStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                Button { configuration.isExpanded.toggle() } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                        .frame(width: 12, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+                configuration.label.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(height: 22)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityAction { configuration.isExpanded.toggle() }
+            if configuration.isExpanded {
+                VStack(alignment: .leading, spacing: 0) { configuration.content }
+                    .padding(.leading, 16)
+                    .transition(.identity)
+            }
         }
     }
 }
